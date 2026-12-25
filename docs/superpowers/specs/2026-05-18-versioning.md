@@ -19,7 +19,7 @@ plugin-manifest schema impose their own shape.
 
 1. **Format** — `AssemblyVersion` matches `^[0-9]+\.[0-9]+\.[0-9]+\.0$` (Build segment fixed at `0`; revision bumps would imply a different release cadence we don't use).
 2. **Sources match** — `AssemblyVersion` equals `AssemblyFileVersion`.
-3. **Bumped from main** — when `BASE_REF` is set (CI on PR), version differs from `origin/$BASE_REF`. Skipped locally / on push.
+3. **Bumped from main** — when `BASE_REF` is set (CI on PR) and the PR changes a file the released plugin is built from (root `*.cs` / `*.xaml` / `*.csproj`, `Stream/`, `Properties/`, `packages.lock.json`, `LICENSE`, the packaging scripts `ship-list.ps1` / `select-ship-dlls.ps1` / `build-package.ps1`), version is above `origin/$BASE_REF`. CI, tests, docs and other scripts need no bump. Skipped locally / on push.
 
 ## Workflow
 
@@ -58,7 +58,7 @@ Override `$MANIFESTS_REPO_DIR` if your local clone lives elsewhere.
 
 ## Release flow
 
-1. PR bumps version in `Properties/AssemblyInfo.cs`. `ci.yml` validates format + sources match + bump vs base.
+1. A PR that changes released plugin files bumps version in `Properties/AssemblyInfo.cs`. `ci.yml` validates format + sources match + bump vs base.
 2. Merge to main. `ci.yml`'s `release` job:
    - Creates and pushes tag `X.Y.Z.0` if missing.
    - `make build-package` produces `NINA.Plugin.PrometheusExporter.X.Y.Z.0.zip`.

@@ -30,7 +30,7 @@ Build output lives at `bin\x64\Release\` (sln `Release|x64`). Scripts that read 
 
 ## Release
 
-Auto-triggered. Bump `AssemblyVersion` + `AssemblyFileVersion` in `Properties/AssemblyInfo.cs` (must match, format `X.Y.Z.0`). On push to `main`, `ci.yml`'s `release` job creates and pushes tag `X.Y.Z.0`, builds the package, generates `manifest.json`, and attaches both to a GitHub release. Skips silently if the tag already exists. See [versioning spec](docs/superpowers/specs/2026-05-18-versioning.md).
+Auto-triggered. A bump is required only when a PR changes files the released plugin is built from (`make version-check` lists them); CI, tests and docs need none. Bump `AssemblyVersion` + `AssemblyFileVersion` in `Properties/AssemblyInfo.cs` (must match, format `X.Y.Z.0`). On push to `main`, `ci.yml`'s `release` job creates and pushes tag `X.Y.Z.0`, builds the package, generates `manifest.json`, and attaches both to a GitHub release. Skips silently if the tag already exists. See [versioning spec](docs/superpowers/specs/2026-05-18-versioning.md).
 
 Branch protection: require the `quality` job as a status check. `release` doesn't run on PRs, and `ci` is the workflow name (not a check).
 
