@@ -2,6 +2,7 @@
 using NINA.WPF.Base.Interfaces.Mediator;
 using Prometheus;
 using System;
+using System.Globalization;
 
 namespace NINA.Plugin.PrometheusExporter.Stream;
 
@@ -56,10 +57,10 @@ internal sealed class ImageMetrics : IMetricCollector
         var image = args.MetaData?.Image;
         var camera = args.MetaData?.Camera;
         return _factory.LabelValues(
-            image == null || double.IsNaN(image.ExposureTime) ? Constants.Unknown : image.ExposureTime.ToString("F2"),
+            image == null || double.IsNaN(image.ExposureTime) ? Constants.Unknown : image.ExposureTime.ToString("F2", CultureInfo.InvariantCulture),
             args.Filter ?? Constants.Unknown,
-            camera == null ? Constants.Unknown : camera.Gain.ToString(),
-            camera == null ? Constants.Unknown : camera.Offset.ToString(),
+            camera == null ? Constants.Unknown : camera.Gain.ToString(CultureInfo.InvariantCulture),
+            camera == null ? Constants.Unknown : camera.Offset.ToString(CultureInfo.InvariantCulture),
             string.IsNullOrEmpty(image?.Binning) ? Constants.Unknown : image.Binning);
     }
 

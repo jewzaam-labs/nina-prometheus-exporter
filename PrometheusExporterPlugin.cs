@@ -24,6 +24,7 @@ public sealed class PrometheusExporterPlugin : PluginBase
     private readonly MetricFactory _factory;
     private readonly PrometheusServer _server;
     private readonly Gauge _up;
+    private bool _subscribeFailed;
 
     private readonly EquipmentMetrics _equipment;
     private readonly CameraMetrics _camera;
@@ -104,20 +105,33 @@ public sealed class PrometheusExporterPlugin : PluginBase
     private void OnServerStatusChanged(object? sender, EventArgs e)
     {
         ExporterOptions.ServerStatus = _server.Status;
+        UpdateUp();
     }
+
+    // nina_up is 1 only while every collector is subscribed and the server is listening.
+    internal static double UpValue(bool subscribeFailed, string serverStatus) =>
+        !subscribeFailed && serverStatus.StartsWith("running", StringComparison.Ordinal) ? 1 : 0;
+
+    private void UpdateUp() =>
+        _up.WithLabels(_factory.LabelValues()).Set(UpValue(_subscribeFailed, _server.Status));
 
     public override Task Initialize()
     {
-        _up.WithLabels(_factory.LabelValues()).Set(1);
+        UpdateUp();
 
         foreach (var c in AllCollectors())
         {
             try { c.Subscribe(); }
-            catch (Exception ex) { Logger.Error($"PrometheusExporter: {c.GetType().Name}.Subscribe failed", ex); }
+            catch (Exception ex)
+            {
+                _subscribeFailed = true;
+                Logger.Error($"PrometheusExporter: {c.GetType().Name}.Subscribe failed", ex);
+            }
         }
 
         _server.Start(ExporterOptions.BindAddress, ExporterOptions.Port);
         ExporterOptions.ServerStatus = _server.Status;
+        UpdateUp();
         ExporterOptions.MarkApplied();
         Logger.Info($"PrometheusExporter Initialize: {_server.Status}");
         return Task.CompletedTask;
@@ -131,6 +145,7 @@ public sealed class PrometheusExporterPlugin : PluginBase
         _server.StatusChanged -= OnServerStatusChanged;
         _server.Stop();
         ExporterOptions.ServerStatus = _server.Status;
+        UpdateUp();
         foreach (var c in AllCollectors())
         {
             try { c.Dispose(); }

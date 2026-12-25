@@ -22,3 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional devices: `nina_dome_*`, `nina_rotator_*`, `nina_flat_*`, `nina_safety_is_safe`, `nina_weather_*`.
 - Default labels `profile_name` and `host_name` on every metric.
 - Options UI: port, bind address, sequence poll interval (seconds), autofocus timeout (minutes). Port/bind/poll-interval changes apply live; no NINA restart required.
+
+### Fixed
+- `nina_up` is 1 only while every collector is subscribed and the server is listening; it was always 1 after startup.
+- Exposure, gain, offset and autofocus backlash label values use the invariant culture instead of the machine locale.
+- A stale server start probe no longer overwrites the status after Stop/Restart.
+- Autofocus report parse failures are logged at Error level.
