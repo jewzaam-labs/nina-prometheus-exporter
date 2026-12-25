@@ -11,8 +11,8 @@ using System.Runtime.InteropServices;
 // Always 4-segment per standards/dotnet/style.md and standards/dotnet/nina-plugin.md §3.
 // NINA's PluginLoader requires 4 components on AssemblyFileVersion (rejects negative revision);
 // AssemblyVersion mirrors the same format for consistency. The trailing .0 is a fixed build segment.
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
 
 [assembly: AssemblyTitle("Prometheus Exporter")]
 [assembly: AssemblyDescription("Exposes a Prometheus scrape endpoint for NINA metrics")]

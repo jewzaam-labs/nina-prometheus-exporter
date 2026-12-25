@@ -3,6 +3,7 @@ using NINA.Equipment.Equipment.MySwitch;
 using NINA.Equipment.Interfaces.Mediator;
 using Prometheus;
 using System;
+using System.Globalization;
 
 namespace NINA.Plugin.PrometheusExporter.Stream;
 
@@ -44,7 +45,7 @@ internal sealed class SwitchMetrics : IMetricCollector, ISwitchConsumer
             foreach (var s in info.ReadonlySwitches)
             {
                 if (s == null) continue;
-                var lv = _factory.LabelValues(s.Id.ToString(), s.Name ?? Constants.Unknown);
+                var lv = _factory.LabelValues(s.Id.ToString(CultureInfo.InvariantCulture), s.Name ?? Constants.Unknown);
                 _value.WithLabels(lv).Set(s.Value);
                 _writable.WithLabels(lv).Set(0);
             }
@@ -55,7 +56,7 @@ internal sealed class SwitchMetrics : IMetricCollector, ISwitchConsumer
             foreach (var s in info.WritableSwitches)
             {
                 if (s == null) continue;
-                var lv = _factory.LabelValues(s.Id.ToString(), s.Name ?? Constants.Unknown);
+                var lv = _factory.LabelValues(s.Id.ToString(CultureInfo.InvariantCulture), s.Name ?? Constants.Unknown);
                 _value.WithLabels(lv).Set(s.Value);
                 _writable.WithLabels(lv).Set(1);
                 _targetValue.WithLabels(lv).Set(s.TargetValue);

@@ -5,6 +5,7 @@ using NINA.Equipment.Interfaces.Mediator;
 using OxyPlot;
 using Prometheus;
 using System;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 
@@ -141,8 +142,8 @@ internal sealed class AutoFocusMetrics : IMetricCollector, IFocuserConsumer
                     report.Filter,
                     report.Method,
                     report.Fitting,
-                    report.BacklashIn.ToString(),
-                    report.BacklashOut.ToString(),
+                    report.BacklashIn.ToString(CultureInfo.InvariantCulture),
+                    report.BacklashOut.ToString(CultureInfo.InvariantCulture),
                     report.BacklashModel,
                     kv.Key
                 )).Set(kv.Value);
@@ -159,9 +160,7 @@ internal sealed class AutoFocusMetrics : IMetricCollector, IFocuserConsumer
         }
         catch (Exception ex)
         {
-            // NINA's Logger.Debug has no exception overload. Interpolate {ex} (full ToString
-            // including stack) rather than {ex.Message} so the stack isn't lost at Debug level.
-            Logger.Debug($"AutoFocusMetrics: parse failed for {path}: {ex}");
+            Logger.Error($"AutoFocusMetrics: parse failed for {path}", ex);
         }
     }
 

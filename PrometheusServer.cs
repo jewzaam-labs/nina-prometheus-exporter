@@ -65,7 +65,10 @@ internal class PrometheusServer
             // Probe for a result off the calling thread (NINA's plugin Initialize path).
             // Blocking Initialize for 3 seconds delays NINA startup; the background probe
             // surfaces real bind failures via StatusChanged once they're known.
-            _ = Task.Run(() => ProbeListenerState(bindAddress, port));
+            var server = _server;
+            var runTask = _runTask;
+            var token = _cts.Token;
+            _ = Task.Run(() => ProbeListenerState(server, runTask, token, bindAddress, port));
         }
         catch (Exception ex)
         {
@@ -78,15 +81,18 @@ internal class PrometheusServer
     // probe deadline elapses. Runs on a background Task so NINA's plugin Initialize() path
     // is not blocked. Updates Status (and fires StatusChanged) so the Options UI reflects
     // the real outcome of the bind attempt rather than the optimistic "starting" state.
-    private void ProbeListenerState(string bindAddress, int port)
+    // The probe belongs to one Start(): once Stop()/Restart() cancels its token or replaces the
+    // server, it must exit without touching Status.
+    private void ProbeListenerState(WebServer? server, Task? runTask, CancellationToken token, string bindAddress, int port)
     {
-        var runTask = _runTask;
-        var server = _server;
         if (runTask is null || server is null) return;
+
+        bool IsCurrent() => !token.IsCancellationRequested && ReferenceEquals(server, _server);
 
         var deadline = DateTime.UtcNow.AddSeconds(Constants.ServerStartProbeTimeoutSeconds);
         while (DateTime.UtcNow < deadline)
         {
+            if (!IsCurrent()) return;
             if (runTask.IsFaulted)
             {
                 var ex = runTask.Exception?.InnerException ?? (Exception?)runTask.Exception;
@@ -108,6 +114,7 @@ internal class PrometheusServer
             }
             Thread.Sleep(Constants.ServerStartProbeIntervalMs);
         }
+        if (!IsCurrent()) return;
         Status = $"unknown: server state is {server.State} after probe timeout";
         Logger.Warning($"PrometheusServer: {Status}");
     }
