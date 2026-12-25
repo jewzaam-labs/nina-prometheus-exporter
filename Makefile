@@ -7,6 +7,7 @@ TEST_PROJECT     ?= tests/NINA.Plugin.PrometheusExporter.Tests.csproj
 # Resolve dotnet from PATH (per standards/build/makefile.md "no hardcoded paths").
 # Override with `make DOTNET=/full/path/to/dotnet.exe` for non-standard installs.
 DOTNET           ?= dotnet
+PYTHON           ?= python
 PWSH             ?= powershell -NoProfile -ExecutionPolicy Bypass -File
 
 .PHONY: help check clean format install install-dev-nina uninstall run-nina kill-nina \
@@ -67,7 +68,7 @@ test-format:  ## Read-only formatting check
 	"$(DOTNET)" format NINA.Plugin.PrometheusExporter.sln --verify-no-changes
 
 test-reachability:  ## Verify all content files are reachable from CLAUDE.md / README.md
-	python scripts/reachability.py --check
+	$(PYTHON) scripts/reachability.py --check
 
 version-check:  ## Validate AssemblyInfo version format + source-pair match (and bump vs origin/$$BASE_REF when set)
 	$(PWSH) scripts/version-check.ps1
@@ -77,8 +78,8 @@ build-manifest: build-package  ## Emit manifest.json for the NINA plugin-manifes
 
 test-manifest:  ## Validate manifest.json against the upstream NINA plugin-manifest schema (requires manifest.json present)
 	@test -f manifest.json || (echo "manifest.json missing -- run 'make build-manifest' first" && exit 1)
-	curl -sSLO https://raw.githubusercontent.com/isbeorn/nina.plugin.manifests/refs/heads/main/manifest.schema.json
-	npx --yes -p ajv-cli@5 -p ajv-formats@2 ajv validate -s manifest.schema.json -d manifest.json -c ajv-formats --strict=false
+	curl -sSLO https://raw.githubusercontent.com/isbeorn/nina.plugin.manifests/2ed38c8ea673719101d2213da8ab4f4ff8d9511f/manifest.schema.json
+	npx --yes --ignore-scripts -p ajv-cli@5.0.0 -p ajv-formats@2.1.1 ajv validate -s manifest.schema.json -d manifest.json -c ajv-formats --strict=false
 
 publish-manifest:  ## Open/update a PR submitting this release's manifest to isbeorn/nina.plugin.manifests (local orchestrator; MANIFESTS_REPO_DIR overrides ~/source/nina.plugin.manifests)
 	$(PWSH) scripts/publish-manifest.ps1 $(if $(MANIFESTS_REPO_DIR),-ManifestsRepoDir "$(MANIFESTS_REPO_DIR)",)
