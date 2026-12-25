@@ -8,7 +8,8 @@
 #   2. Verify the GitHub release for that version exists and has manifest.json.
 #   3. Download manifest.json from the release (authoritative copy, sha256 pins released zip).
 #   4. Validate it against the upstream schema (via 'make test-manifest').
-#   5. cd into $ManifestsRepoDir, confirm clean tree, sync main with the upstream remote.
+#   5. cd into $ManifestsRepoDir, confirm clean tree, hard-reset local main to the upstream remote's main
+#      (DESTRUCTIVE: aborts if local main has commits that upstream lacks).
 #   6. Create branch prometheus-exporter/<version> (-B reuses existing branch).
 #   7. Drop the manifest at manifests/p/Prometheus Exporter/manifest.<version>.json.
 #   8. Commit + force-push branch to the user's fork (origin).
@@ -114,9 +115,17 @@ try {
     Write-Output "Remotes: upstream='$UpstreamRemote', fork='$ForkRemote' (owner=$ForkOwner)"
 
     # Sync main with upstream
-    Write-Output "Syncing main with $UpstreamRemote..."
+    Write-Output "Hard-resetting main to $UpstreamRemote/main..."
     & git fetch $UpstreamRemote main
     if ($LASTEXITCODE -ne 0) { exit 1 }
+    & git rev-parse --verify --quiet main *> $null
+    if ($LASTEXITCODE -eq 0) {
+        $ahead = (& git rev-list --count "$UpstreamRemote/main..main").Trim()
+        if ($ahead -ne '0') {
+            Write-Error "Local main in $ManifestsRepoDir has $ahead commit(s) not in $UpstreamRemote/main; refusing to hard-reset it."
+            exit 1
+        }
+    }
     & git checkout main
     if ($LASTEXITCODE -ne 0) { exit 1 }
     & git reset --hard "$UpstreamRemote/main"

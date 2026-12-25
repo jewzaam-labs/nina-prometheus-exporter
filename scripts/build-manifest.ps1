@@ -154,5 +154,6 @@ $manifest = [ordered]@{
 }
 
 $json = $manifest | ConvertTo-Json -Depth 10
-$json | Out-File 'manifest.json' -Encoding utf8
+# BOM-less UTF-8: Out-File -Encoding utf8 writes a BOM on PS 5.1, which breaks strict JSON consumers.
+[IO.File]::WriteAllText((Join-Path (Get-Location).Path 'manifest.json'), $json, (New-Object Text.UTF8Encoding($false)))
 Write-Output "Wrote manifest.json (Installer.URL=$InstallerUrl, sha256=$hash)"
