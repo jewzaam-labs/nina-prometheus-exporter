@@ -102,8 +102,8 @@ try {
     Invoke-Guarded 'fetch' 'git' @('fetch', $up, 'main')
     git rev-parse --verify --quiet main *> $null
     if ($LASTEXITCODE -eq 0) {
-        $ahead = [int](git rev-list --count "$up/main..main")
-        if ($ahead -gt 0) { throw "Local main in $ManifestsRepoDir has $ahead commit(s) not in $up/main; refusing to hard-reset it." }
+        $ahead = git rev-list --count "$up/main..main"; Check 'rev-list'
+        if ([int]$ahead -gt 0) { throw "Local main in $ManifestsRepoDir has $ahead commit(s) not in $up/main; refusing to hard-reset it." }
     }
     git checkout main; Check 'checkout main'
     git reset --hard "$up/main"; Check 'reset'
@@ -121,7 +121,8 @@ try {
 
     # --- 7. Commit + push
     git add -- $dest; Check 'add'
-    if (-not (git diff --staged --name-only)) { 'Already in upstream; nothing to submit.'; return }
+    $staged = git diff --staged --name-only; Check 'diff'
+    if (-not $staged) { 'Already in upstream; nothing to submit.'; return }
     git commit -m "Add Prometheus Exporter $ver"; Check 'commit'
     Invoke-Guarded 'push' 'git' @('push', '--force-with-lease', $fork, $branch)
 
