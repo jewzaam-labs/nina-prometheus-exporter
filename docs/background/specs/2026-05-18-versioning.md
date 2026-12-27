@@ -38,12 +38,14 @@ After a release lands on GitHub, run `make publish-manifest` from your workstati
 
 1. Reads the version from `Properties/AssemblyInfo.cs`.
 2. Downloads `manifest.json` from the matching GitHub release (`gh release download <ver>`).
-3. Re-validates it against the upstream schema (`make test-manifest`).
+3. Re-validates it against the vendored schema (`make test-manifest`).
 4. `cd`s into `$MANIFESTS_REPO_DIR` (defaults to `~/source/nina.plugin.manifests`), verifies a clean tree, syncs `main` with the `upstream` remote.
 5. Creates branch `prometheus-exporter/<X.Y.Z.0>` (reuses with `-B` on re-run).
 6. Copies the manifest to `manifests/p/Prometheus Exporter/manifest.<X.Y.Z.0>.json`.
-7. Commits, force-pushes the branch to your fork (`origin`).
-8. Opens (or updates) a PR against `isbeorn/nina.plugin.manifests:main` via `gh pr create`.
+7. Commits, force-pushes the branch to your fork.
+8. Prints the compare link `https://github.com/isbeorn/nina.plugin.manifests/compare/main...<fork-owner>:nina.plugin.manifests:<branch>?expand=1`, the PR title and the PR description. The PR is opened by hand (`gh pr create` from a fork failed on a real run).
+
+Every git, gh and make call runs under a timeout with a kill guard.
 
 Prereqs (one-time):
 
@@ -65,4 +67,4 @@ Override `$MANIFESTS_REPO_DIR` if your local clone lives elsewhere.
    - `scripts/build-manifest.ps1` emits `manifest.json` with the GitHub release asset URL + SHA256.
    - Validates `manifest.json` against the upstream schema. Fails the release if invalid.
    - Both files attached to the GitHub release.
-3. Locally: run `make publish-manifest`. PR appears upstream. Reviewer approves and merges to make the plugin appear in NINA's in-app plugin manager.
+3. Locally: run `make publish-manifest`, then open the PR from the printed link. Reviewer approves and merges to make the plugin appear in NINA's in-app plugin manager.

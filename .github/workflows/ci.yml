@@ -7,7 +7,7 @@
 # Manifest submission to isbeorn/nina.plugin.manifests is driven locally via
 # `make publish-manifest` (avoids needing a broad-scope GitHub token in CI).
 # Branch protection: require `quality` as a status check (not `ci`).
-# See docs/superpowers/specs/2026-05-18-versioning.md.
+# See docs/background/specs/2026-05-18-versioning.md.
 name: ci
 
 on:
@@ -32,6 +32,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false # the quality job needs no git write access
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -123,10 +124,10 @@ jobs:
         env:
           INSTALLER_URL: https://github.com/${{ github.repository }}/releases/download/${{ steps.ver.outputs.version }}/NINA.Plugin.PrometheusExporter.${{ steps.ver.outputs.version }}.zip
 
-      # Validate against the upstream NINA manifest schema before publishing.
+      # Validate against the vendored NINA manifest schema (scripts/manifest.schema.json) before publishing.
       # Catches schema drift (renamed/removed fields, new required fields) at release time
       # rather than at the manifest-PR review stage. Same command works locally.
-      - name: Validate manifest against upstream schema
+      - name: Validate manifest against vendored schema
         if: steps.tagcheck.outputs.skip == 'false'
         run: make test-manifest
         shell: bash

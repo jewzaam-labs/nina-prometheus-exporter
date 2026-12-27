@@ -3,7 +3,7 @@
 # 1. AssemblyVersion + AssemblyFileVersion both present, format X.Y.Z.0, and equal.
 # 2. If $env:BASE_REF is set (CI on PR) and the PR changes a file the released plugin is built from,
 #    version is above origin/$BASE_REF.
-# See docs/superpowers/specs/2026-05-18-versioning.md for the deviation rationale.
+# See docs/background/specs/2026-05-18-versioning.md for the deviation rationale.
 [CmdletBinding()]
 param()
 
