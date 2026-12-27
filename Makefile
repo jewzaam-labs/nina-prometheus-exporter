@@ -8,7 +8,7 @@ TEST_PROJECT     ?= tests/NINA.Plugin.PrometheusExporter.Tests.csproj
 # Override with `make DOTNET=/full/path/to/dotnet.exe` for non-standard installs.
 DOTNET           ?= dotnet
 PYTHON           ?= python
-PWSH             ?= powershell -NoProfile -ExecutionPolicy Bypass -File
+PWSH             ?= powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File
 
 .PHONY: help check clean format install install-dev-nina uninstall run-nina kill-nina \
         build-debug build-release build-package build-manifest publish-manifest \
@@ -76,10 +76,9 @@ version-check:  ## Validate AssemblyInfo version format + source-pair match (and
 build-manifest: build-package  ## Emit manifest.json for the NINA plugin-manifests repo (uses release zip checksum)
 	$(PWSH) scripts/build-manifest.ps1
 
-test-manifest:  ## Validate manifest.json against the upstream NINA plugin-manifest schema (requires manifest.json present)
+test-manifest:  ## Validate manifest.json against the vendored NINA plugin-manifest schema (requires manifest.json present)
 	@test -f manifest.json || (echo "manifest.json missing -- run 'make build-manifest' first" && exit 1)
-	curl -sSLO https://raw.githubusercontent.com/isbeorn/nina.plugin.manifests/2ed38c8ea673719101d2213da8ab4f4ff8d9511f/manifest.schema.json
-	npx --yes --ignore-scripts -p ajv-cli@5.0.0 -p ajv-formats@2.1.1 ajv validate -s manifest.schema.json -d manifest.json -c ajv-formats --strict=false
+	npx --yes --ignore-scripts -p ajv-cli@5.0.0 -p ajv-formats@2.1.1 ajv validate -s scripts/manifest.schema.json -d manifest.json -c ajv-formats --strict=false
 
-publish-manifest:  ## Open/update a PR submitting this release's manifest to isbeorn/nina.plugin.manifests (local orchestrator; MANIFESTS_REPO_DIR overrides ~/source/nina.plugin.manifests)
+publish-manifest:  ## Push this release's manifest to your fork and print the PR title, description and compare link for isbeorn/nina.plugin.manifests (local orchestrator; MANIFESTS_REPO_DIR overrides ~/source/nina.plugin.manifests)
 	$(PWSH) scripts/publish-manifest.ps1 $(if $(MANIFESTS_REPO_DIR),-ManifestsRepoDir "$(MANIFESTS_REPO_DIR)",)

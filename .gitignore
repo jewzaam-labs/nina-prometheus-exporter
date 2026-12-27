@@ -8,6 +8,5 @@ obj/
 .venv/
 __pycache__/
 *.zip
-manifest.json
-manifest.schema.json
+/manifest.json
 smoke-output.txt
