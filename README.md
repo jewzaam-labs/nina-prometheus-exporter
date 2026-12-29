@@ -1,5 +1,9 @@
 # nina-prometheus-exporter
 
+<img src="assets/icon.png" alt="Prometheus Exporter icon" width="96">
+
+Icon: [SVG](assets/icon.svg), [PNG](assets/icon.png).
+
 [![Build](https://github.com/jewzaam/nina-prometheus-exporter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jewzaam/nina-prometheus-exporter/actions/workflows/ci.yml)
 
 NINA 3.x plugin that exposes a Prometheus scrape endpoint for equipment state, sequence status, image and autofocus telemetry, guiding RMS, mount position, camera temperature, and more.

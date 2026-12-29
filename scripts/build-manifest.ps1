@@ -116,6 +116,11 @@ if ($InstallerUrl -notmatch [regex]::Escape("/$ver/")) {
     exit 1
 }
 
+# Icon is pinned to the release tag, same owner/repo/version as Installer.URL.
+if ($InstallerUrl -match '^https://github\.com/([^/]+/[^/]+)/releases/download/') {
+    $featuredImageUrl = "https://raw.githubusercontent.com/$($matches[1])/$ver/assets/icon.png"
+}
+
 $manifest = [ordered]@{
     Name                      = $name
     Identifier                = $id

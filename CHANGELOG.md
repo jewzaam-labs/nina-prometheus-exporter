@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Plugin icon (`assets/icon.svg`, `assets/icon.png`), shown as the plugin logo in NINA via `Descriptions.FeaturedImageURL` (pinned to the release tag).
 - Initial release.
 - `/metrics` endpoint on `http://127.0.0.1:9876` by default (configurable), served via EmbedIO (no `netsh urlacl` required if bound to a LAN IP).
 - Equipment connection gauges: `nina_equipment{type=...}` for camera, mount, focuser, filterwheel, guider, dome, rotator, flat_device, safety_monitor, weather, switch.
