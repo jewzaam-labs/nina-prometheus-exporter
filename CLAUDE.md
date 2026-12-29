@@ -48,6 +48,7 @@ Prereqs: clone the manifests repo to `~/source/nina.plugin.manifests` (or pass `
 - `Stream/*.cs` — one collector per metric family (camera, mount, focuser, ..., autofocus state machine, JSON parser)
 - `tests/` — xUnit + Moq
 - `scripts/` — PowerShell helpers (install, uninstall, run-nina, kill-nina, build-package, build-manifest, publish-manifest, ship-list, select-ship-dlls, test-env, version-check), `reachability.py`, vendored `manifest.schema.json` (copied unchanged from `isbeorn/nina.plugin.manifests` at commit `2ed38c8ea673719101d2213da8ab4f4ff8d9511f`)
+- `assets/` — plugin icon: [icon.svg](assets/icon.svg) (source), [icon.png](assets/icon.png) (512x512, transparent; manifest `FeaturedImageURL`)
 - `Makefile` — verb-[qualifier-]noun grammar; entry point for local + CI
 
 ## Conventions
